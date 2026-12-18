@@ -1,21 +1,23 @@
-name: whatsapp_launcher
-description: Ein mobiler WhatsApp-Launcher mit eigenen Design-Einstellungen.
-publish_to: "none"
-version: 1.0.0+1
-
-environment:
-  sdk: ">=3.5.0 <4.0.0"
-
-dependencies:
-  flutter:
-    sdk: flutter
-  shared_preferences: ^2.3.2
-  url_launcher: ^6.3.1
-
-dev_dependencies:
-  flutter_test:
-    sdk: flutter
-  flutter_lints: ^5.0.0
-
-flutter:
-  uses-material-design: true
+name: Build APK
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - run: flutter create --platforms=android .
+      - run: flutter pub get
+      - run: flutter build apk --debug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: app-debug
+          path: build/app/outputs/flutter-apk/app-debug.apk
